@@ -34,6 +34,7 @@ const MetricasFiltros = ({ filtroModelo, setFiltroModelo, filtroDias, setFiltroD
                         <MenuItem value="">Todos los horizontes</MenuItem>
                         <MenuItem value="1">1 Día Futuro</MenuItem>
                         <MenuItem value="5">5 Días Futuro</MenuItem>
+                        <MenuItem value="21">21 Días Futuro</MenuItem>
                     </Select>
                 </FormControl>
             </Box>
