@@ -75,8 +75,12 @@ def ejecutar_analisis_diario(modelo_id = None):
         datos_preparados = []
         for emp in empresas:
             try:
+                # DISTINCT ON (Fecha): una fila por día (la más reciente) aunque la tabla tenga
+                # fechas duplicadas; si no, el LIMIT se llena de repetidos y faltan días.
                 precios = db.query(PrecioHistorico).filter(PrecioHistorico.IdEmpresa == emp.IdEmpresa)\
-                            .order_by(PrecioHistorico.Fecha.desc()).limit(LIMITE_DB).all()
+                            .distinct(PrecioHistorico.Fecha)\
+                            .order_by(PrecioHistorico.Fecha.desc(), PrecioHistorico.IdPrecioHistorico.desc())\
+                            .limit(LIMITE_DB).all()
 
                 if len(precios) < MINIMO_FILAS:
                     print(f"⚠️ Empresa {emp.Ticket}: insuficientes datos ({len(precios)} < {MINIMO_FILAS})")

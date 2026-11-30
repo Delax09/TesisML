@@ -36,7 +36,7 @@ def cargar_serie_mercado_bd(db=None, limite: int = None) -> pd.Series:
         emp = db.query(Empresa).filter(Empresa.Ticket == MLEngine.TICKER_MERCADO).first()
         if emp is None:
             raise ValueError(f"No existe la empresa de mercado '{MLEngine.TICKER_MERCADO}' en la BD")
-        q = db.query(PrecioHistorico.Fecha, PrecioHistorico.PrecioCierre)              .filter(PrecioHistorico.IdEmpresa == emp.IdEmpresa)              .order_by(PrecioHistorico.Fecha.desc())
+        q = db.query(PrecioHistorico.Fecha, PrecioHistorico.PrecioCierre)              .filter(PrecioHistorico.IdEmpresa == emp.IdEmpresa)              .distinct(PrecioHistorico.Fecha)              .order_by(PrecioHistorico.Fecha.desc(), PrecioHistorico.IdPrecioHistorico.desc())
         if limite:
             q = q.limit(limite)
         filas = q.all()

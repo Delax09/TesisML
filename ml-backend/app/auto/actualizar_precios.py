@@ -22,7 +22,7 @@ def actualizar_precios_empresa(db: Session, empresa_id: int, ticker: str):
     ).scalar()
 
     if ultimo_precio:
-        # Si ya hay datos, empezamos desde el día siguiente al último registro
+        # Si ya hay datos, se vuelven a bajar los últimos 60 días (se reemplazan en el paso 4)
         start_date = (ultimo_precio - timedelta(days=60)).strftime('%Y-%m-%d')
     else:
         # Si es nueva, traigo todos desde el inicio de Yahoo Finance
@@ -79,8 +79,15 @@ def actualizar_precios_empresa(db: Session, empresa_id: int, ticker: str):
             )
             nuevos_registros.append(nuevo_precio)
 
-        # 4. Ejecutar la optimización: Guardar todos de un solo golpe
+        # 4. Reemplazar la ventana descargada: se borran las fechas que ya existían en ese rango
+        #    y se insertan las nuevas en la misma transacción. Así no se duplican fechas y se
+        #    recogen los ajustes por dividendos/splits que Yahoo aplica a precios pasados.
         if nuevos_registros:
+            fecha_desde = min(r.Fecha for r in nuevos_registros)
+            db.query(PrecioHistorico).filter(
+                PrecioHistorico.IdEmpresa == empresa_id,
+                PrecioHistorico.Fecha >= fecha_desde,
+            ).delete(synchronize_session=False)
             db.add_all(nuevos_registros)
             db.commit()
             print(f"✅ {ticker}: {len(nuevos_registros)} registros actualizados.")
