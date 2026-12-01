@@ -20,6 +20,7 @@ const MetricasFiltros = ({ filtroModelo, setFiltroModelo, filtroDias, setFiltroD
                         <MenuItem value="1">LSTM Clásico</MenuItem>
                         <MenuItem value="2">LSTM Bidireccional</MenuItem>
                         <MenuItem value="3">CNN</MenuItem>
+                        <MenuItem value="4">CNN + LSTM Clasico</MenuItem>
                     </Select>
                 </FormControl>
 
